@@ -21,7 +21,8 @@ class HDBIS_Admin
 
     private function __construct()
     {
-        add_action('admin_menu', array($this, 'add_menu_page'));
+        require_once HDBIS_PLUGIN_DIR . 'includes/class-hdwebmobile-hub.php';
+        add_filter('hdwebmobile_hub_tabs', array($this, 'register_hub_tabs'));
         add_action('admin_init', array($this, 'handle_bulk_actions'));
         add_action('admin_notices', array($this, 'render_batch_result_notice'));
         add_action('admin_enqueue_scripts', array($this, 'enqueue_admin_assets'));
@@ -29,23 +30,28 @@ class HDBIS_Admin
 
     public function enqueue_admin_assets($hook)
     {
-        if ('woocommerce_page_hdbis-waitlist' !== $hook) {
+        if ('woocommerce_page_hdwebmobile' !== $hook) {
+            return;
+        }
+
+        // Read-only tab selector, same pattern as core's own admin tab UIs -- no state
+        // change occurs from reading it, so nonce verification doesn't apply here.
+        $tab = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        if ('waitlist' !== $tab) {
             return;
         }
 
         wp_enqueue_style('hdbis-admin-css', HDBIS_PLUGIN_URL . 'assets/css/hdbis-admin.css', array(), HDBIS_VERSION);
     }
 
-    public function add_menu_page()
+    public function register_hub_tabs($tabs)
     {
-        add_submenu_page(
-            'woocommerce',
-            __('Back In Stock Waitlist', 'hdwebmobile-back-in-stock-waitlist'),
-            __('Waitlist', 'hdwebmobile-back-in-stock-waitlist'),
-            'manage_woocommerce',
-            'hdbis-waitlist',
-            array($this, 'render_page')
+        $tabs['waitlist'] = array(
+            'label'  => __('Waitlist', 'hdwebmobile-back-in-stock-waitlist'),
+            'order'  => 30,
+            'render' => array($this, 'render_page'),
         );
+        return $tabs;
     }
 
     public function render_page()
@@ -55,22 +61,21 @@ class HDBIS_Admin
         $table = new HDBIS_Admin_List_Table();
         $table->prepare_items();
         ?>
-        <div class="wrap">
-            <h1><?php esc_html_e('Back In Stock Waitlist', 'hdwebmobile-back-in-stock-waitlist'); ?></h1>
-            <form method="get">
-                <input type="hidden" name="page" value="hdbis-waitlist" />
-                <?php
-                $table->search_box(__('Search email', 'hdwebmobile-back-in-stock-waitlist'), 'hdbis-subscriber-search');
-                $table->display();
-                ?>
-            </form>
-        </div>
+        <p><?php esc_html_e('Let customers join a waitlist for out-of-stock products, and reliably notify them when restocked. Everyone waiting so far is listed below.', 'hdwebmobile-back-in-stock-waitlist'); ?></p>
+        <form method="get">
+            <input type="hidden" name="page" value="hdwebmobile" />
+            <input type="hidden" name="tab" value="waitlist" />
+            <?php
+            $table->search_box(__('Search email', 'hdwebmobile-back-in-stock-waitlist'), 'hdbis-subscriber-search');
+            $table->display();
+            ?>
+        </form>
         <?php
     }
 
     public function handle_bulk_actions()
     {
-        if (empty($_GET['page']) || 'hdbis-waitlist' !== $_GET['page']) {
+        if (empty($_GET['page']) || 'hdwebmobile' !== $_GET['page'] || empty($_GET['tab']) || 'waitlist' !== $_GET['tab']) {
             return;
         }
 
@@ -129,7 +134,7 @@ class HDBIS_Admin
     public function render_batch_result_notice()
     {
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only screen check, no state change.
-        if (empty($_GET['page']) || 'hdbis-waitlist' !== $_GET['page']) {
+        if (empty($_GET['page']) || 'hdwebmobile' !== $_GET['page'] || empty($_GET['tab']) || 'waitlist' !== $_GET['tab']) {
             return;
         }
 

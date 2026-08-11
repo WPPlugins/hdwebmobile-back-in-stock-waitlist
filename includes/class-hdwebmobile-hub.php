@@ -1,0 +1,137 @@
+<?php
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+/**
+ * Shared hub page hosting every HDWebmobile plugin's admin screen as a tab under a single
+ * WooCommerce > HDWebmobile menu item, instead of each plugin cluttering the WooCommerce
+ * flyout with its own entry. This exact file is duplicated (identically) into every
+ * HDWebmobile plugin that needs a hub tab -- the class_exists() guard means only the first
+ * copy to load actually runs, so the hub works correctly regardless of which subset of
+ * plugins is active or which one happens to load first. Deliberately declared in the global
+ * namespace (not any one plugin's own namespace) so the guard resolves consistently across
+ * plugin boundaries.
+ *
+ * The "Overview" tab strings are deliberately not passed through __()/_e() -- this file is
+ * duplicated verbatim into every plugin's zip, and since it doesn't belong to any single
+ * plugin's text domain, translating it correctly per-copy isn't possible. Every other tab's
+ * own content is still fully translatable in that plugin's own text domain, as before.
+ */
+if (!class_exists('HDWebmobile_Hub')) {
+    final class HDWebmobile_Hub
+    {
+        public static function init()
+        {
+            add_action('admin_menu', array(__CLASS__, 'register_page'));
+        }
+
+        public static function register_page()
+        {
+            add_submenu_page(
+                'woocommerce',
+                'HDWebmobile',
+                'HDWebmobile',
+                'manage_woocommerce',
+                'hdwebmobile',
+                array(__CLASS__, 'render')
+            );
+        }
+
+        public static function render()
+        {
+            $tabs = apply_filters('hdwebmobile_hub_tabs', array());
+            uasort($tabs, function ($a, $b) {
+                return ($a['order'] ?? 10) <=> ($b['order'] ?? 10);
+            });
+
+            // The Overview tab always leads, regardless of what other tabs register.
+            $tabs = array('overview' => array('label' => 'Overview', 'render' => array(__CLASS__, 'render_overview'))) + $tabs;
+
+            // Read-only tab selector, same pattern as core's own admin tab UIs -- no state
+            // change occurs from reading it, so nonce verification doesn't apply here.
+            $current = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+            if (!$current || !isset($tabs[$current])) {
+                $current = 'overview';
+            }
+
+            echo '<div class="wrap"><h1>HDWebmobile</h1><h2 class="nav-tab-wrapper">';
+            foreach ($tabs as $slug => $tab) {
+                printf(
+                    '<a href="%s" class="nav-tab%s">%s</a>',
+                    esc_url(admin_url('admin.php?page=hdwebmobile&tab=' . $slug)),
+                    $slug === $current ? ' nav-tab-active' : '',
+                    esc_html($tab['label'])
+                );
+            }
+            echo '</h2>';
+
+            if (isset($tabs[$current]['render']) && is_callable($tabs[$current]['render'])) {
+                call_user_func($tabs[$current]['render']);
+            }
+
+            echo '</div>';
+        }
+
+        /**
+         * The default landing tab: a plain-English introduction to every HDWebmobile
+         * plugin (not just the ones with a tab on this page), so this page also works as
+         * a directory of the whole product line -- the same list the individual "More
+         * WooCommerce Plugins by HDWebmobile" panels show, just hosted centrally.
+         */
+        public static function render_overview()
+        {
+            if (!function_exists('is_plugin_active')) {
+                require_once ABSPATH . 'wp-admin/includes/plugin.php';
+            }
+
+            $plugins = array(
+                array('name' => 'Abandoned Cart Recovery', 'file' => 'hdwebmobile-abandoned-cart-recovery/hdwebmobile-abandoned-cart-recovery.php', 'description' => 'Recover lost sales with automatic cart-recovery emails.'),
+                array('name' => 'Back In Stock & Waitlist', 'file' => 'hdwebmobile-back-in-stock-waitlist/hdwebmobile-back-in-stock-waitlist.php', 'description' => 'Notify customers the moment an out-of-stock product is back.'),
+                array('name' => 'Delivery Date & Time Slot', 'file' => 'hdwebmobile-delivery-date-time-slot/hdwebmobile-delivery-date-time-slot.php', 'description' => 'Let customers pick a delivery date and time slot at checkout.'),
+                array('name' => 'Frequently Bought Together', 'file' => 'hdwebmobile-frequently-bought-together/hdwebmobile-frequently-bought-together.php', 'description' => 'An Amazon-style widget that adds several related products in one click.'),
+                array('name' => 'Gift Cards', 'file' => 'hdwebmobile-gift-cards/hdwebmobile-gift-cards.php', 'description' => 'Sell digital gift cards redeemed through WooCommerce\'s own native coupon field.'),
+                array('name' => 'Invoices & Packing Slips', 'file' => 'hdwebmobile-invoices-packing-slips/hdwebmobile-invoices-packing-slips.php', 'description' => 'On-demand invoice and packing-slip documents, printable to PDF from any browser.'),
+                array('name' => 'Live Shopping with Agora', 'file' => 'hdwebmobile-live-shopping-with-agora/hdwebmobile-live-shopping-with-agora.php', 'description' => 'Sell live on livestream video with real-time WooCommerce checkout.'),
+                array('name' => 'Media Folder Roles', 'file' => 'hdwebmobile-media-folder-roles/hd-media-folder-roles.php', 'description' => 'Organize the Media Library into folders with per-role permissions.'),
+                array('name' => 'Mix & Match Bundles', 'file' => 'hdwebmobile-mix-match-bundles/hdwebmobile-mix-match-bundles.php', 'description' => 'Build-a-box bundles for WooCommerce.'),
+                array('name' => 'Product Options & Add-ons', 'file' => 'hdwebmobile-product-options/hdwebmobile-product-options.php', 'description' => 'Add paid text, dropdown, and checkbox options to products -- flat pricing only, no formulas.'),
+                array('name' => 'Shipment Tracking', 'file' => 'hdwebmobile-shipment-tracking/hdwebmobile-shipment-tracking.php', 'description' => 'Add a carrier and tracking number to any order and show it to the customer.'),
+                array('name' => 'Socials Floating', 'file' => 'hdwebmobile-socials-floating/hdwebmobile-socials-floating.php', 'description' => 'A floating social-media contact bar for your site.'),
+                array('name' => 'Spin & Win', 'file' => 'hdwebmobile-spin-and-win/hdwebmobile-spin-and-win.php', 'description' => 'A gamified discount-wheel popup with server-enforced one spin per email.'),
+                array('name' => 'Wishlist', 'file' => 'hdwebmobile-wishlist/hdwebmobile-wishlist.php', 'description' => 'A wishlist that works with block-based Shop pages and guest browsing.'),
+            );
+            ?>
+            <p style="max-width:800px;margin:1em 0;">A suite of focused WooCommerce plugins by HDWebmobile -- each one does one job well, with no bloat. Below is every plugin in the family; the tabs above are the ones currently installed here.</p>
+            <div class="hdwebmobile-sibling-plugins" style="padding:1.5em;background:#fff;border:1px solid #dcdcde;border-radius:4px;max-width:800px;">
+                <table class="widefat striped">
+                    <tbody>
+                        <?php foreach ($plugins as $plugin) : ?>
+                            <?php $active = is_plugin_active($plugin['file']); ?>
+                            <?php $installed = file_exists(WP_PLUGIN_DIR . '/' . $plugin['file']); ?>
+                            <tr>
+                                <td>
+                                    <strong><?php echo esc_html($plugin['name']); ?></strong><br />
+                                    <span style="opacity:.75;"><?php echo esc_html($plugin['description']); ?></span>
+                                </td>
+                                <td style="text-align:right;white-space:nowrap;vertical-align:middle;">
+                                    <?php if ($active) : ?>
+                                        <span style="color:#1a7f37;">&#10003; Active</span>
+                                    <?php elseif ($installed) : ?>
+                                        <a href="<?php echo esc_url(admin_url('plugins.php')); ?>" class="button button-small">Activate</a>
+                                    <?php else : ?>
+                                        <a href="https://hdwebmobile.com/plugins/" target="_blank" rel="noopener noreferrer" class="button button-small">Learn More</a>
+                                    <?php endif; ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+            <?php
+        }
+    }
+
+    HDWebmobile_Hub::init();
+}

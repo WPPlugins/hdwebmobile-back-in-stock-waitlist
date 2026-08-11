@@ -117,7 +117,7 @@ class HDBIS_Admin_List_Table extends \WP_List_Table
         $actions = array();
         if ('waiting' === $item->status) {
             $notify_url = wp_nonce_url(
-                add_query_arg(array('page' => 'hdbis-waitlist', 'action' => 'notify_batch', 'subscriber' => array($item->id))),
+                add_query_arg(array('page' => 'hdwebmobile', 'tab' => 'waitlist', 'action' => 'notify_batch', 'subscriber' => array($item->id))),
                 'bulk-subscribers'
             );
             $actions['notify'] = sprintf('<a href="%s">%s</a>', esc_url($notify_url), esc_html__('Notify next batch', 'hdwebmobile-back-in-stock-waitlist'));
