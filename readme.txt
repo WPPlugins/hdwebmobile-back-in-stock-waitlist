@@ -3,9 +3,9 @@ Contributors: htrxuan
 Donate link: https://paypal.me/htrxuan/20
 Tags: woocommerce, back in stock, waitlist, restock notification, notify me
 Requires at least: 6.9
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 Requires Plugins: woocommerce
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -31,6 +31,9 @@ HDWebmobile Back In Stock & Waitlist adds a "Notify Me" signup to out-of-stock p
 * Variable-product (per-variation) waitlist signup and restock detection is included in the code but is **not currently reliable on all WooCommerce versions**: some versions have a data-layer issue where saving stock changes to an *existing* product variation does not persist the change or fire the usual stock hooks. Test variation restock notifications on your own site before relying on them; simple products are unaffected and fully supported.
 * Fair batching depends on the product tracking a real stock quantity; if stock isn't managed, all waiting subscribers are notified at once
 * The manual "Notify next batch" admin action runs synchronously on click; very large pending waitlists (several hundred+) could approach PHP's execution time limit
+
+= Enjoying this plugin? =
+If it helps your site, please consider [leaving an honest review on WordPress.org](https://wordpress.org/support/plugin/hdwebmobile-back-in-stock-waitlist/reviews/#new-post) -- it helps other WordPress users find it. Found a problem or have an idea? Please [open a support topic](https://wordpress.org/support/plugin/hdwebmobile-back-in-stock-waitlist/) first so it can be fixed.
 
 == Installation ==
 
@@ -68,6 +71,10 @@ Every notification email includes a one-click unsubscribe link that needs no log
 3. The WooCommerce > Waitlist admin screen — signups move from "Waiting" to "Notified" once the restock email goes out.
 
 == Changelog ==
+
+= 1.0.2 =
+* Confirmed compatibility with WordPress 7.1.
+* Renamed the internal hub-coordination class to a plugin-specific name for WordPress.org naming-convention compliance. No functional changes.
 
 = 1.0.1 =
 * The Waitlist admin screen now lives under WooCommerce > HDWebmobile as a tab, alongside every other HDWebmobile plugin you have active, instead of its own separate WooCommerce submenu item. No functional changes to waitlist behavior.

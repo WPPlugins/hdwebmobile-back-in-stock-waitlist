@@ -21,7 +21,7 @@ class HDBIS_Admin
 
     private function __construct()
     {
-        require_once HDBIS_PLUGIN_DIR . 'includes/class-hdwebmobile-hub.php';
+        require_once HDBIS_PLUGIN_DIR . 'includes/class-hdbis-hub.php';
         add_filter('hdwebmobile_hub_tabs', array($this, 'register_hub_tabs'));
         add_action('admin_init', array($this, 'handle_bulk_actions'));
         add_action('admin_notices', array($this, 'render_batch_result_notice'));
