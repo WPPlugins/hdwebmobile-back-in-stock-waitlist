@@ -1,16 +1,16 @@
 === HDWebmobile Back In Stock & Waitlist ===
 Contributors: htrxuan
 Donate link: https://paypal.me/htrxuan/20
-Tags: woocommerce, back in stock, waitlist, restock notification, notify me
-Requires at least: 6.9
+Tags: back in stock, waitlist, stock notifier, out of stock, restock alert
+Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 Requires Plugins: woocommerce
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Let customers join a waitlist for out-of-stock products, and reliably notify them when restocked.
+Add a Notify Me waitlist form to out-of-stock products and reliably email subscribers the moment inventory is restocked via Action Scheduler.
 
 == Description ==
 
@@ -25,7 +25,7 @@ HDWebmobile Back In Stock & Waitlist adds a "Notify Me" signup to out-of-stock p
 * One-click, no-login-required unsubscribe link in every notification
 * Admin waitlist screen (WooCommerce > Waitlist) with search, status filter, and a manual "Notify next batch" action
 
-= Limitations (please read before installing) =
+= Scope & Limitations =
 * Email notifications only — no SMS/push in this version
 * Single-step signup (email + optional name); no double opt-in — a deliberate choice to keep signup friction low
 * Variable-product (per-variation) waitlist signup and restock detection is included in the code but is **not currently reliable on all WooCommerce versions**: some versions have a data-layer issue where saving stock changes to an *existing* product variation does not persist the change or fire the usual stock hooks. Test variation restock notifications on your own site before relying on them; simple products are unaffected and fully supported.
@@ -36,13 +36,27 @@ HDWebmobile Back In Stock & Waitlist adds a "Notify Me" signup to out-of-stock p
 If it helps your site, please consider [leaving an honest review on WordPress.org](https://wordpress.org/support/plugin/hdwebmobile-back-in-stock-waitlist/reviews/#new-post) -- it helps other WordPress users find it. Found a problem or have an idea? Please [open a support topic](https://wordpress.org/support/plugin/hdwebmobile-back-in-stock-waitlist/) first so it can be fixed.
 
 = Need help with your store? =
-This plugin is made by [HD Web Mobile](https://hdwebmobile.com/), a small WordPress and WooCommerce studio. If you'd like it set up or customised for your site, or your site has a speed, checkout or PHP update problem, there are [fixed-price fixes and custom work](https://hdwebmobile.com/pricing/). Questions about the plugin itself are always answered for free here in the support forum. To find out quickly when an update breaks your checkout, there is also [Store Guardian](https://hdwebmobile.com/plugins/hdwebmobile-store-guardian/), a paid plugin that places a test order every hour.
+This plugin is made by [HD Web Mobile](https://hdwebmobile.com/), a small WordPress and WooCommerce studio. If you'd like it set up or customised for your site, or your site has a speed, checkout or PHP update problem, there are [fixed-price fixes and custom work](https://hdwebmobile.com/pricing/). Questions about the plugin itself are always answered for free here in the support forum.
 
 == Installation ==
 
 1. Upload the plugin files to the `/wp-content/plugins/hdwebmobile-back-in-stock-waitlist` directory, or install the plugin through the WordPress plugins screen directly.
 2. Activate the plugin through the 'Plugins' screen in WordPress. WooCommerce must already be installed and active.
 3. That's it — out-of-stock products automatically show a "Notify Me" signup. Manage subscribers and customize the notification email under WooCommerce > Waitlist and WooCommerce > Settings > Emails.
+
+== Frequently Asked Questions ==
+
+= Does it work with High-Performance Order Storage (HPOS)? =
+Yes. The plugin declares HPOS compatibility and uses the WooCommerce order API, so it works with both HPOS and the older posts-based order storage.
+
+= Does it work with the block-based Cart and Checkout? =
+It does not change the Cart or Checkout, so it works with either. The sign-up form is on the product page, and emails are sent when stock changes.
+
+= Will it work with my theme? =
+The "Notify me" form is added through WooCommerce's standard product-page hooks, so it works with classic themes and with block themes that use WooCommerce's product templates. If your theme or page builder replaces the product page with its own layout, it may not appear. Ask in the support forum and include your theme name.
+
+= Does it send data to external services? =
+No. It makes no remote requests and includes no tracking. Everything stays on your site.
 
 == How to Use ==
 
@@ -74,6 +88,10 @@ Every notification email includes a one-click unsubscribe link that needs no log
 3. The WooCommerce > Waitlist admin screen — signups move from "Waiting" to "Notified" once the restock email goes out.
 
 == Changelog ==
+
+= 1.0.4 =
+* Declares compatibility with the WooCommerce Cart and Checkout blocks.
+* The WooCommerce > HDWebmobile page is now a card grid with one card per plugin; each card opens its own view, and the page's styles and scripts load only on that page.
 
 = 1.0.3 =
 * The WooCommerce > HDWebmobile Overview page now has a short introduction to Store Guardian, a separate paid plugin that test-buys from your checkout every hour. It is hidden once Store Guardian is active. No changes to this plugin's own features.
